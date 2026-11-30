@@ -16,6 +16,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { ReadAloudButton } from '../components/common/ReadAloudButton';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { StatCard } from '../components/common/StatCard';
 import { useAuth } from '../context/AuthContext';
@@ -118,6 +119,13 @@ export const RolePortalPage: React.FC = () => {
         title={t('nav.dashboard')}
         subtitle="All modules live — real-time bidding, early orders, sandbox wallet, Leaflet GPS, LangGraph AI & prototype drones."
       />
+
+      <div className="flex items-center justify-end">
+        <ReadAloudButton
+          label="Read Dashboard Cards Aloud"
+          text={cardsByRole.map((c) => `${c.title}: ${c.value}. ${c.subtitle}`).join('. ')}
+        />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cardsByRole.map((stat) => (

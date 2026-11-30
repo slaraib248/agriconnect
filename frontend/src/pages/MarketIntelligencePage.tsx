@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, TrendingUp } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
+import { ReadAloudButton } from '../components/common/ReadAloudButton';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { SimulationBadge } from '../components/common/SimulationBadge';
 import { useAuth } from '../context/AuthContext';
@@ -103,8 +104,11 @@ export const MarketIntelligencePage: React.FC = () => {
       </div>
 
       <div className="agri-card border-l-4 border-l-agri-emerald p-5">
-        <p className="flex items-center gap-2 font-display text-lg font-bold text-agri-ink">
-          <TrendingUp className="h-5 w-5 text-agri-emerald" /> Smart Selling Recommendation
+        <p className="flex items-center justify-between gap-2 font-display text-lg font-bold text-agri-ink">
+          <span className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-agri-emerald" /> Smart Selling Recommendation
+          </span>
+          <ReadAloudButton label="Read Prices Aloud" text={data.recommendation} />
         </p>
         <p className="mt-1 text-sm">{data.recommendation}</p>
         {data.best_live_bid !== null && (
