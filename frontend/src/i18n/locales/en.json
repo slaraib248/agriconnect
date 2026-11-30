@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "AgriConnect AI",
+    "tagline": "From Farm to Market, Smarter and Faster.",
+    "hackathon": "JNNCE Shivamogga • Intelligent Direct Trading & Bidding",
+    "freeFarmerBadge": "Farmer Registration & Trading Always FREE",
+    "simulatedBadge": "Simulated Prototype Mode",
+    "signOut": "Sign Out",
+    "language": "Language",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "notifications": "Notifications",
+    "voiceAccess": "Voice Assistant"
+  },
+  "auth": {
+    "title": "Select Your Portal Role",
+    "subtitle": "Sign in with mobile number and demo OTP (123456) to enter your dedicated workspace.",
+    "mobileLabel": "Mobile Number (10 digits)",
+    "mobilePlaceholder": "e.g. 9845000001",
+    "nameLabel": "Full Name (optional for returning users)",
+    "namePlaceholder": "Enter your name",
+    "districtLabel": "District / Hub",
+    "preferredLanguage": "Preferred Language",
+    "sendOtp": "Send Demo OTP",
+    "otpLabel": "Verification OTP",
+    "otpHint": "Simulated Demo OTP: 123456",
+    "verifyLogin": "Verify & Enter Workspace",
+    "quickDemo": "Quick Demo Accounts (One-Click Fill)",
+    "scheduledNotice": "22 Indian scheduled languages supported in schema; English, Kannada & Hindi active now."
+  },
+  "roles": {
+    "farmer": {
+      "label": "Farmer",
+      "desc": "List crops, compare live bids, confirm perishable early orders, track rewards."
+    },
+    "buyer": {
+      "label": "Buyer",
+      "desc": "Bid live on farm lots, pre-book perishables, manage prepaid wallet & store."
+    },
+    "logistics": {
+      "label": "Logistics Partner",
+      "desc": "Accept dispatches, share GPS, explore freight intelligence & cold-chain loads."
+    },
+    "trading_centre": {
+      "label": "Trading Centre",
+      "desc": "Manage APMC bulk lots, aggregated early-order demand & price board."
+    },
+    "admin": {
+      "label": "Admin",
+      "desc": "Verify users, monitor fraud & disputes, moderate listings & drone fleet sim."
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "addCrop": "Add Crop",
+    "bids": "Live Bids",
+    "earlyOrders": "Early Orders",
+    "marketplace": "Marketplace",
+    "wallet": "Prepaid Wallet",
+    "logistics": "Dispatch & Map",
+    "freightIntel": "Freight Intelligence",
+    "tradingHub": "APMC Trading Hub",
+    "marketIntel": "Market Intelligence",
+    "aiVoice": "AI & Voice Guide",
+    "store": "Equipment Store",
+    "rewards": "Rewards",
+    "reviews": "Reviews",
+    "admin": "Governance & Drones"
+  },
+  "banner": {
+    "welcome": "Welcome back",
+    "phaseReady": "Phase 1 Foundation Active — Auth, RBAC, Theme, Multilingual i18n & Role Shell Verified."
+  }
+}

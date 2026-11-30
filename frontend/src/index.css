@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --agri-bg: #f3efe0;
+  --agri-card: #fffef9;
+  --agri-ink: #1c2b1f;
+  --agri-muted: #667060;
+  --agri-primary: #16452d;
+  --agri-emerald: #2e8b57;
+  --agri-gold: #d99a1e;
+  --agri-border: #e3dac0;
+  --agri-danger: #b23a2b;
+  --agri-chrome: #14392a;
+}
+
+html.dark {
+  --agri-bg: #0f1710;
+  --agri-card: #18231a;
+  --agri-ink: #efe9d6;
+  --agri-muted: #9aa896;
+  --agri-primary: #6cc08a;
+  --agri-emerald: #6cc08a;
+  --agri-gold: #e8b24a;
+  --agri-border: #2b3a2c;
+  --agri-danger: #e06c5c;
+  --agri-chrome: #0a2418;
+}
+
+@layer base {
+  body {
+    background-color: var(--agri-bg);
+    color: var(--agri-ink);
+    font-family: Lora, Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .agri-card {
+    @apply rounded-2xl border border-agri-border bg-agri-card shadow-agri transition-all duration-200;
+  }
+
+  html.dark .agri-card {
+    @apply shadow-agri-dark;
+  }
+
+  .agri-card-hover {
+    @apply agri-card hover:-translate-y-0.5;
+  }
+
+  .agri-card-hover:hover {
+    border-color: var(--agri-gold);
+  }
+
+  .agri-btn-pill {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-2.5 font-serif text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50;
+    background: linear-gradient(135deg, #16452d 0%, #2e8b57 100%);
+  }
+
+  html.dark .agri-btn-pill {
+    color: #0f1710;
+    background: linear-gradient(135deg, #6cc08a 0%, #e8b24a 100%);
+  }
+
+  .agri-btn-gold {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-2.5 font-serif text-sm font-semibold text-[#1c2b1f] shadow-md transition-all duration-200 hover:-translate-y-0.5;
+    background: linear-gradient(135deg, #e8b24a 0%, #d99a1e 100%);
+  }
+
+  .agri-stat-card {
+    @apply agri-card-hover relative overflow-hidden p-5;
+    border-top: 4px solid var(--agri-gold);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
