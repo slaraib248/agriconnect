@@ -13,6 +13,7 @@ AgriConnect AI is a full-stack, multilingual agri-commerce, real-time auction, c
 - **Perishable Loss Reduction via Early Orders:** Allow buyers to pre-book upcoming perishable harvests with a 20% wallet advance hold, `+30` loyalty points on farmer confirmation, aggregated cold-storage planning for APMC Trading Centres, and automated refunds on rejection or harvest failure.
 - **Multilingual & Voice-First Accessibility:** Full English (`en`), Kannada (`kn`), and Hindi (`hi`) UI and AI advisor with Web Speech API STT/TTS, voice navigation hints, and a 22-scheduled-language registry.
 - **Smart Logistics & Market Intelligence:** Capacity- and refrigeration-aware dispatch, Leaflet route maps, role-specific Freight Intelligence, and `scikit-learn` 4-week price & freight load forecasting.
+- **Automated Invoices & Transaction Reports:** Event-driven, idempotent generation of sequential PDF/JSON documents (`AGC/{TYPE}/{FY}/{SEQ}`), SHA-256 & QR verification (`/verify/{number}`), Kannada/Hindi/English/bilingual PDF rendering, role-scoped `PDF`/`CSV`/`XLSX` reports, Admin tax configuration & reconciliation, and APScheduler automated statements.
 
 ---
 
@@ -134,6 +135,8 @@ npm run dev
 | Market Intelligence & 4-Wk ML Forecast | **Seeded + Live ML** | Agmarknet-style benchmark seed data + Ridge Regression |
 | LangGraph AI & Multilingual Voice | **Implemented** | 7 live-DB tools; Web Speech STT/TTS + text fallback |
 | Equipment Store, Rewards & Verified Reviews | **Implemented** | Non-cash loyalty points; completed-trade/shipment review enforcement |
+| Automated Invoices, Receipts & Credit Notes | **Implemented** | Event-driven, idempotent sequential numbering, SHA-256 + QR verify, Noto Kannada/Hindi/English ReportLab PDFs (`SANDBOX / DEMO` stamp when simulated) |
+| Transaction Reports, Reconciliation & Scheduler | **Implemented** | Role-scoped filtered `PDF`/`CSV`/`XLSX` exports, Admin wallet-vs-trade-vs-invoice reconciliation, APScheduler monthly/weekly/daily jobs (optional SMTP hook) |
 | Drone Delivery & Fleet Module | **Prototype Simulation** | Weather, battery, geofence & flight step simulation only |
 
 ---

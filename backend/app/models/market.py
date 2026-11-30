@@ -201,5 +201,6 @@ class MarketPrice(Base):
     recorded_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     source_label: Mapped[str] = mapped_column(String(60), nullable=False, default="Simulated")
     is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    dataset_source_id: Mapped[Optional[int]] = mapped_column(ForeignKey("dataset_sources.id", ondelete="SET NULL"), nullable=True, index=True)
 
     __table_args__ = (Index("ix_market_crop_date", "crop_name", "market_name", "recorded_date"),)

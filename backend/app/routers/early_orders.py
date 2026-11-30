@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models.market import CropListing, EarlyOrder, EarlyOrderStatus, ListingStatus, Transaction
 from app.models.user import User, UserRole
+from app.services.document_service import issue_early_order_advance_receipt, issue_early_order_credit_note
 from app.services.notification_service import create_notification, serialize_notification
 from app.services.reward_service import award_points
 from app.services.wallet_service import hold_wallet_funds, refund_held_funds
@@ -113,11 +114,15 @@ async def create_early_order(
         f"{current_user.full_name} pre-booked {payload.quantity:g} {listing.unit} at ₹{locked_price}/{listing.unit} (20% advance ₹{advance_amount} held). Confirm to earn +30 pts.",
         link_path="/app/early-orders",
     )
+    adv_doc = issue_early_order_advance_receipt(db, eo.id)
     db.commit()
     db.refresh(eo)
 
     await ws_manager.notify_user(listing.farmer_id, {"event": "notification", "data": serialize_notification(notif)})
-    return _serialize_early_order(eo, db)
+    res_data = _serialize_early_order(eo, db)
+    res_data["advance_document_id"] = adv_doc.id if adv_doc else None
+    res_data["advance_document_number"] = adv_doc.number if adv_doc else None
+    return res_data
 
 
 @router.get("/early-orders")
@@ -219,12 +224,15 @@ async def _cancel_and_refund(
         f"₹{eo.advance_amount:.2f} refunded to your prepaid wallet ({reason}). Receipt: {refund_tx.receipt_no}.",
         link_path="/app/wallet",
     )
+    cn_doc = issue_early_order_credit_note(db, eo.id, reason, wallet_tx_id=refund_tx.id)
     db.commit()
     await ws_manager.notify_user(eo.buyer_id, {"event": "notification", "data": serialize_notification(notif)})
     return {
         "status": new_status.value,
         "refunded_amount": eo.advance_amount,
         "receipt_no": refund_tx.receipt_no,
+        "credit_note_id": cn_doc.id if cn_doc else None,
+        "credit_note_number": cn_doc.number if cn_doc else None,
     }
 
 

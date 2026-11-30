@@ -1,0 +1,7 @@
+Commodity,Market,District,State,Arrival_Date,Min_Price,Max_Price,Modal_Price,Unit
+Onion,Shivamogga,Shivamogga,Karnataka,2026-11-10,0,2000,1500,quintal
+Onion,Shivamogga,Shivamogga,Karnataka,2026-11-10,2500,1800,2000,quintal
+Onion,Shivamogga,Shivamogga,Karnataka,2099-12-31,1800,2200,2000,quintal
+Onion,Shivamogga,Shivamogga,Karnataka,2026-11-11,1800,2200,2000,quintal
+Onion,Shivamogga,Shivamogga,Karnataka,2026-11-11,1800,2200,2000,quintal
+Onion,Shivamogga,Shivamogga,Karnataka,2026-11-12,900000,950000,920000,quintal

@@ -41,24 +41,66 @@ interface DroneRow {
   dgca_sim_note: string;
 }
 
+interface TaxRow {
+  id: number;
+  category: string;
+  hsn_code: string;
+  rate: string;
+  exempt: boolean;
+  notes?: string;
+}
+
+interface AdminDocRow {
+  id: number;
+  number: string;
+  doc_type_label: string;
+  grand_total: string;
+  status: string;
+}
+
+interface DocAuditRow {
+  id: number;
+  document_number: string;
+  user_name: string;
+  action: string;
+  created_at: string;
+}
+
 export const AdminPage: React.FC = () => {
   const { user } = useAuth();
   const [data, setData] = useState<AdminOverview | null>(null);
   const [drones, setDrones] = useState<DroneRow[]>([]);
   const [listings, setListings] = useState<{ id: number; crop_name: string; farmer_name: string; minimum_price: number }[]>([]);
-  const [tab, setTab] = useState<'kyc' | 'trades' | 'wallet_shipments' | 'moderation' | 'drones'>('kyc');
+  const [taxSettings, setTaxSettings] = useState<TaxRow[]>([]);
+  const [taxNote, setTaxNote] = useState('Tax treatment configurable; verify with a tax professional');
+  const [adminDocs, setAdminDocs] = useState<AdminDocRow[]>([]);
+  const [docAudit, setDocAudit] = useState<DocAuditRow[]>([]);
+  const [cnDocId, setCnDocId] = useState('');
+  const [cnReason, setCnReason] = useState('');
+  const [cnAmount, setCnAmount] = useState('');
+  const [recon, setRecon] = useState<{ transactions_checked: number; matched_count: number; mismatch_count: number; total_wallet_liability: string; mismatches: { receipt_code: string; issues: string[] }[] } | null>(null);
+  const [tab, setTab] = useState<'kyc' | 'trades' | 'wallet_shipments' | 'moderation' | 'tax_docs' | 'drones'>('kyc');
   const [disputeNotes, setDisputeNotes] = useState('');
   const [msg, setMsg] = useState('');
 
   const load = useCallback(async () => {
-    const [ov, dr, cr] = await Promise.all([
+    const [ov, dr, cr, txRes, docsRes, audRes, recRes] = await Promise.all([
       api.get<AdminOverview>('/admin/overview'),
       api.get<{ drones: DroneRow[] }>('/drones/fleet'),
       api.get('/crops', { params: { status_filter: 'active' } }),
+      api.get<{ advisory_note: string; settings: TaxRow[] }>('/admin/tax-settings'),
+      api.get<AdminDocRow[]>('/documents', { params: { limit: 25 } }),
+      api.get<DocAuditRow[]>('/admin/documents/audit'),
+      api.post('/reports/generate', { report_type: 'admin_reconciliation', format: 'pdf', filters: {} }),
     ]);
     setData(ov.data);
     setDrones(dr.data.drones);
     setListings(cr.data);
+    setTaxSettings(txRes.data.settings);
+    setTaxNote(txRes.data.advisory_note);
+    setAdminDocs(docsRes.data);
+    setDocAudit(audRes.data);
+    setRecon(recRes.data.reconciliation);
   }, []);
 
   useEffect(() => {
@@ -106,6 +148,35 @@ export const AdminPage: React.FC = () => {
     load();
   };
 
+  const saveTaxSettings = async () => {
+    await api.put(
+      '/admin/tax-settings',
+      taxSettings.map((t) => ({
+        category: t.category,
+        hsn_code: t.hsn_code,
+        rate: Number(t.rate),
+        exempt: t.exempt,
+        notes: t.notes,
+      }))
+    );
+    setMsg('Saved configurable tax settings.');
+    load();
+  };
+
+  const issueCreditNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetId = Number(cnDocId || adminDocs[0]?.id);
+    if (!targetId || !cnReason.trim()) return;
+    const res = await api.post(`/admin/documents/${targetId}/credit-note`, {
+      reason: cnReason.trim(),
+      amount: cnAmount ? Number(cnAmount) : undefined,
+    });
+    setCnReason('');
+    setCnAmount('');
+    setMsg(`Issued Credit Note ${res.data.number} linked to document #${targetId}.`);
+    load();
+  };
+
   return (
     <div className="space-y-6">
       <RoleBanner
@@ -133,6 +204,7 @@ export const AdminPage: React.FC = () => {
           { key: 'trades', label: 'Bids & Transactions' },
           { key: 'wallet_shipments', label: 'Wallet & Shipments' },
           { key: 'moderation', label: 'Disputes, Fraud & Reviews' },
+          { key: 'tax_docs', label: 'Tax, Reconciliation & Docs' },
           { key: 'drones', label: 'Drone Fleet (Prototype)' },
         ].map((item) => (
           <button
@@ -308,6 +380,138 @@ export const AdminPage: React.FC = () => {
                 </div>
               ))}
               {data.reviews.length === 0 && <p className="text-xs text-agri-muted">No reviews submitted yet.</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'tax_docs' && (
+        <div className="space-y-6">
+          <div className="agri-card space-y-3 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-xl font-bold">Configurable Tax Settings</h3>
+                <p className="text-xs font-semibold text-agri-gold">{taxNote}</p>
+              </div>
+              <button type="button" onClick={saveTaxSettings} className="agri-btn-pill px-4 py-2 text-xs">
+                Save Tax Rules
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-agri-border text-agri-muted">
+                    <th className="py-2">Category</th>
+                    <th className="py-2">HSN Code</th>
+                    <th className="py-2">Rate (%)</th>
+                    <th className="py-2">Exempt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {taxSettings.map((row, idx) => (
+                    <tr key={row.id} className="border-b border-agri-border/50">
+                      <td className="py-2 font-bold">{row.category}</td>
+                      <td className="py-2">
+                        <input
+                          value={row.hsn_code}
+                          onChange={(e) => {
+                            const next = [...taxSettings];
+                            next[idx] = { ...next[idx], hsn_code: e.target.value };
+                            setTaxSettings(next);
+                          }}
+                          className="w-24 rounded-lg border border-agri-border bg-agri-bg/40 px-2 py-1"
+                        />
+                      </td>
+                      <td className="py-2">
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={row.rate}
+                          onChange={(e) => {
+                            const next = [...taxSettings];
+                            next[idx] = { ...next[idx], rate: e.target.value };
+                            setTaxSettings(next);
+                          }}
+                          className="w-20 rounded-lg border border-agri-border bg-agri-bg/40 px-2 py-1"
+                        />
+                      </td>
+                      <td className="py-2">
+                        <input
+                          type="checkbox"
+                          checked={row.exempt}
+                          onChange={(e) => {
+                            const next = [...taxSettings];
+                            next[idx] = { ...next[idx], exempt: e.target.checked };
+                            setTaxSettings(next);
+                          }}
+                          className="h-4 w-4 accent-[#16452d]"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {recon && (
+            <div className="agri-card space-y-3 p-5">
+              <h3 className="font-display text-xl font-bold">Platform Reconciliation (Wallet vs Transactions vs Invoices)</h3>
+              <div className="grid gap-3 text-xs sm:grid-cols-4">
+                <div className="rounded-xl border border-agri-border p-3"><strong>Checked:</strong> {recon.transactions_checked}</div>
+                <div className="rounded-xl border border-agri-border p-3 text-agri-emerald"><strong>Matched:</strong> {recon.matched_count}</div>
+                <div className="rounded-xl border border-agri-border p-3 text-agri-danger"><strong>Mismatches:</strong> {recon.mismatch_count}</div>
+                <div className="rounded-xl border border-agri-border p-3"><strong>Wallet Liability:</strong> ₹{recon.total_wallet_liability}</div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form onSubmit={issueCreditNote} className="agri-card space-y-3 p-5">
+              <h3 className="font-display text-lg font-bold">Issue Credit Note (Immutable Adjustment)</h3>
+              <select
+                value={cnDocId || String(adminDocs[0]?.id || '')}
+                onChange={(e) => setCnDocId(e.target.value)}
+                className="min-h-[42px] w-full rounded-xl border border-agri-border bg-agri-bg/40 px-3 text-xs"
+              >
+                {adminDocs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.number} — {d.doc_type_label} (₹{d.grand_total})
+                  </option>
+                ))}
+              </select>
+              <div className="flex gap-2">
+                <input
+                  value={cnReason}
+                  onChange={(e) => setCnReason(e.target.value)}
+                  placeholder="Correction / refund reason..."
+                  required
+                  className="min-h-[42px] flex-1 rounded-xl border border-agri-border bg-agri-bg/40 px-3 text-xs"
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  value={cnAmount}
+                  onChange={(e) => setCnAmount(e.target.value)}
+                  placeholder="Amount (optional)"
+                  className="min-h-[42px] w-32 rounded-xl border border-agri-border bg-agri-bg/40 px-3 text-xs"
+                />
+              </div>
+              <button type="submit" className="agri-btn-gold px-4 py-2 text-xs">
+                Issue Credit Note
+              </button>
+            </form>
+
+            <div className="agri-card space-y-2 p-5">
+              <h3 className="font-display text-lg font-bold">Document Access & Download Audit Log</h3>
+              <div className="max-h-56 space-y-1.5 overflow-y-auto text-xs">
+                {docAudit.map((a) => (
+                  <div key={a.id} className="flex justify-between rounded-lg border border-agri-border px-3 py-2">
+                    <span><strong>{a.action.toUpperCase()}</strong> • {a.document_number} ({a.user_name})</span>
+                    <span className="text-agri-muted">{new Date(a.created_at).toLocaleTimeString()}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

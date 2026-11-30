@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, Clock, Gavel, MapPin, Search, Timer, XCircle } from 'lucide-react';
 
+import { DocDownloadPill } from '../components/common/DocDownloadPill';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -419,6 +420,15 @@ export const BidsAndMarketplacePage: React.FC = () => {
                         <span className="font-display text-lg font-bold text-agri-emerald">
                           ₹{b.amount_per_unit}
                         </span>
+                        {b.status === 'accepted' && (
+                          <DocDownloadPill
+                            label="Invoice PDF"
+                            queryParams={{
+                              transaction_id: transactions.find((t) => t.crop_name === selected.crop_name && t.buyer_name === b.buyer_name)?.id,
+                              doc_type: 'INV',
+                            }}
+                          />
+                        )}
                         {user.role === 'farmer' && selected.status === 'active' && b.status === 'active' && (
                           <>
                             <button
@@ -465,11 +475,14 @@ export const BidsAndMarketplacePage: React.FC = () => {
                       {tx.farmer_name} → {tx.buyer_name} • Fee: ₹{tx.platform_fee}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-agri-emerald">₹{tx.gross_amount}</p>
-                    <span className="rounded-full bg-agri-gold/20 px-2 py-0.5 font-semibold uppercase">
-                      {tx.payment_status}
-                    </span>
+                  <div className="flex items-center gap-3 text-right">
+                    <div>
+                      <p className="font-bold text-agri-emerald">₹{tx.gross_amount}</p>
+                      <span className="rounded-full bg-agri-gold/20 px-2 py-0.5 font-semibold uppercase">
+                        {tx.payment_status}
+                      </span>
+                    </div>
+                    <DocDownloadPill label="Invoice / Receipt" queryParams={{ transaction_id: tx.id }} />
                   </div>
                 </div>
               ))}

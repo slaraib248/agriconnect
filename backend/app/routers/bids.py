@@ -12,6 +12,7 @@ from app.models.logistics import Shipment, ShipmentStatus
 from app.models.market import Bid, BidStatus, CropListing, ListingStatus, Transaction
 from app.models.user import User, UserRole
 from app.services.dispatch import estimate_transport
+from app.services.document_service import issue_bid_accepted_invoice
 from app.services.notification_service import create_notification, serialize_notification
 from app.services.reward_service import award_points
 from app.services.ws_manager import ws_manager
@@ -204,6 +205,7 @@ async def accept_bid(
         f"Earned 40 loyalty credits for closing sale of {listing.crop_name}. Balance: {reward.balance_after} pts.",
         link_path="/app/rewards",
     )
+    inv_doc = issue_bid_accepted_invoice(db, tx.id)
     db.commit()
     db.refresh(tx)
 
@@ -218,6 +220,8 @@ async def accept_bid(
         "transaction_id": tx.id,
         "shipment_request_id": shipment_req.id,
         "receipt_code": tx.receipt_code,
+        "invoice_id": inv_doc.id if inv_doc else None,
+        "invoice_number": inv_doc.number if inv_doc else None,
         "gross_amount": tx.gross_amount,
         "platform_fee": tx.platform_fee,
         "points_awarded": 40,

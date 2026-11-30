@@ -1,0 +1,13 @@
+Commodity,Market,District,State,Arrival_Date,Min_Price,Max_Price,Modal_Price,Unit
+Tomatoes,Shivamogga,Shivamogga,Karnataka,2026-10-05,1500,2000,1750,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-10-12,1600,2100,1850,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-10-19,1700,2200,1950,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-10-26,1800,2300,2050,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-11-02,1750,2250,2000,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-11-09,1850,2350,2100,quintal
+Tomato,Davanagere,Davanagere,Karnataka,2026-11-09,1900,2400,2150,quintal
+Tomato,Bengaluru,Bengaluru Urban,Karnataka,2026-11-09,2200,2700,2450,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-11-16,-50,100,50,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2099-01-01,1800,2200,2000,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-11-16,2500,2100,2200,quintal
+Tomato,Shivamogga,Shivamogga,Karnataka,2026-11-09,1850,2350,2100,quintal

@@ -65,6 +65,8 @@
     "store": "Equipment Store",
     "rewards": "Rewards",
     "reviews": "Reviews",
+    "invoices": "Invoices",
+    "reports": "Reports",
     "admin": "Governance & Drones"
   },
   "banner": {

@@ -11,13 +11,17 @@ import { AIAssistantPage } from './pages/AIAssistantPage';
 import { BidsAndMarketplacePage } from './pages/BidsAndMarketplacePage';
 import { EarlyOrdersPage } from './pages/EarlyOrdersPage';
 import { FreightIntelligencePage } from './pages/FreightIntelligencePage';
+import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
+import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
 import { LogisticsPage } from './pages/LogisticsPage';
 import { MarketIntelligencePage } from './pages/MarketIntelligencePage';
+import { ReportsPage } from './pages/ReportsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { RolePortalPage } from './pages/RolePortalPage';
 import { StoreAndRewardsPage } from './pages/StoreAndRewardsPage';
 import { TradingCentrePage } from './pages/TradingCentrePage';
+import { VerifyDocumentPage } from './pages/VerifyDocumentPage';
 import { WalletPage } from './pages/WalletPage';
 
 const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -51,6 +55,7 @@ const AppRoutes: React.FC = () => {
       <ScrollToTop />
       <Routes>
       <Route path="/login" element={user ? <Navigate to="/app" replace /> : <LoginPage />} />
+      <Route path="/verify/*" element={<VerifyDocumentPage />} />
       <Route path="/app" element={<ProtectedLayout><RolePortalPage /></ProtectedLayout>} />
       <Route path="/app/add-crop" element={<ProtectedLayout><AddCropPage /></ProtectedLayout>} />
       <Route path="/app/bids" element={<ProtectedLayout><BidsAndMarketplacePage /></ProtectedLayout>} />
@@ -64,6 +69,9 @@ const AppRoutes: React.FC = () => {
       <Route path="/app/ai-voice" element={<ProtectedLayout><AIAssistantPage /></ProtectedLayout>} />
       <Route path="/app/store" element={<ProtectedLayout><StoreAndRewardsPage initialTab="store" /></ProtectedLayout>} />
       <Route path="/app/rewards" element={<ProtectedLayout><StoreAndRewardsPage initialTab="rewards" /></ProtectedLayout>} />
+      <Route path="/app/invoices" element={<ProtectedLayout><InvoicesPage /></ProtectedLayout>} />
+      <Route path="/app/invoices/:id" element={<ProtectedLayout><InvoiceDetailPage /></ProtectedLayout>} />
+      <Route path="/app/reports" element={<ProtectedLayout><ReportsPage /></ProtectedLayout>} />
       <Route path="/app/reviews" element={<ProtectedLayout><ReviewsPage /></ProtectedLayout>} />
       <Route path="/app/admin" element={<ProtectedLayout><AdminPage /></ProtectedLayout>} />
       <Route path="*" element={<Navigate to="/login" replace />} />

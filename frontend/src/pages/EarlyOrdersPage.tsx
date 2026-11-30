@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Snowflake, Timer, XCircle } from 'lucide-react';
 
+import { DocDownloadPill } from '../components/common/DocDownloadPill';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -113,6 +114,9 @@ export const EarlyOrdersPage: React.FC = () => {
               <p className="mt-1 text-sm font-semibold">
                 Locked ₹{eo.locked_price_per_unit}/{eo.unit} • Total ₹{eo.total_amount} • 20% Escrow Held: ₹{eo.advance_amount}
               </p>
+              <div className="mt-2">
+                <DocDownloadPill label="Advance / Credit Note PDF" queryParams={{ early_order_id: eo.id }} />
+              </div>
             </div>
 
             {user.role === 'farmer' && eo.status === 'pending_farmer' && (

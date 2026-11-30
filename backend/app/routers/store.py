@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, get_db
 from app.models.commerce import Cart, EquipmentProduct, Order
 from app.models.user import User
+from app.services.document_service import issue_store_order_documents
 from app.services.reward_service import get_points_balance, redeem_points
 from app.services.wallet_service import debit_wallet
 
@@ -153,8 +154,9 @@ def checkout_store(
             "Equipment Store checkout",
         )
 
+    reward_entry = None
     if points_to_use > 0:
-        redeem_points(db, current_user.id, points_to_use, f"Store discount (₹{points_discount:.0f} off)")
+        reward_entry = redeem_points(db, current_user.id, points_to_use, f"Store discount (₹{points_discount:.0f} off)")
 
     order = Order(
         user_id=current_user.id,
@@ -171,6 +173,8 @@ def checkout_store(
         delivery_address=payload.delivery_address,
     )
     db.add(order)
+    db.flush()
+    store_docs = issue_store_order_documents(db, order.id, reward_id=reward_entry.id if reward_entry else None)
     cart.items_json = []
     db.commit()
     db.refresh(order)
@@ -178,6 +182,7 @@ def checkout_store(
     return {
         "order_id": order.id,
         "tracking_code": order.tracking_code,
+        "document_numbers": [d.number for d in store_docs],
         "subtotal": order.subtotal,
         "discount_amount": order.discount_amount,
         "points_used": order.points_used,

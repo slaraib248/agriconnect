@@ -27,6 +27,7 @@ from app.services.dispatch import (
     record_simulated_gps_for_status,
 )
 from app.services.forecasting import forecast_freight_loads
+from app.services.document_service import issue_shipment_freight_invoice
 from app.services.notification_service import create_notification, serialize_notification
 from app.services.ws_manager import ws_manager
 
@@ -342,6 +343,7 @@ async def update_shipment_status(
             partner = db.get(LogisticsPartner, assignment.partner_id)
             if partner:
                 partner.total_deliveries += 1
+        issue_shipment_freight_invoice(db, s.id)
 
     notif = create_notification(
         db,

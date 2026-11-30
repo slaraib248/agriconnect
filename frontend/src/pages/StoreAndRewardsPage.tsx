@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, Bot, Package, Scale, Search, ShoppingCart, Sparkles, Trash2 } from 'lucide-react';
 
+import { DocDownloadPill } from '../components/common/DocDownloadPill';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { SimulationBadge } from '../components/common/SimulationBadge';
 import { LiveRouteMap } from '../components/maps/LiveRouteMap';
@@ -398,11 +399,14 @@ export const StoreAndRewardsPage: React.FC<{ initialTab?: 'store' | 'rewards' }>
                         Paid ₹{o.total_paid} • {o.points_used} pts used
                       </p>
                     </div>
-                    {o.drone_eligible && (
-                      <button type="button" onClick={() => launchSeedDroneSim(o.id)} className="agri-btn-gold px-3 py-1 text-[11px]">
-                        Drone Sim
-                      </button>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      <DocDownloadPill label="Tax Invoice" queryParams={{ order_id: o.id }} />
+                      {o.drone_eligible && (
+                        <button type="button" onClick={() => launchSeedDroneSim(o.id)} className="agri-btn-gold px-3 py-1 text-[11px]">
+                          Drone Sim
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-agri-emerald">
                     <span>placed</span> → <span className={o.status !== 'placed' ? 'text-agri-emerald' : 'text-agri-muted'}>packed</span> → <span className={o.status === 'dispatched' || o.status === 'delivered' ? 'text-agri-emerald' : 'text-agri-muted'}>dispatched</span> → <span className={o.status === 'delivered' ? 'text-agri-emerald' : 'text-agri-muted'}>delivered</span> ({o.status})
@@ -429,9 +433,12 @@ export const StoreAndRewardsPage: React.FC<{ initialTab?: 'store' | 'rewards' }>
                   <p className="font-semibold">{h.description}</p>
                   <p className="text-xs text-agri-muted">{new Date(h.created_at).toLocaleString()}</p>
                 </div>
-                <span className={`font-bold ${h.points_delta >= 0 ? 'text-agri-emerald' : 'text-agri-danger'}`}>
-                  {h.points_delta >= 0 ? `+${h.points_delta}` : h.points_delta} pts
-                </span>
+                <div className="flex items-center gap-2">
+                  {h.points_delta < 0 && <DocDownloadPill label="Voucher PDF" queryParams={{ reward_id: h.id }} />}
+                  <span className={`font-bold ${h.points_delta >= 0 ? 'text-agri-emerald' : 'text-agri-danger'}`}>
+                    {h.points_delta >= 0 ? `+${h.points_delta}` : h.points_delta} pts
+                  </span>
+                </div>
               </div>
             ))}
           </div>

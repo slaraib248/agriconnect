@@ -5,9 +5,13 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from decimal import Decimal
+
 from app.core.config import get_settings
 from app.core.security import hash_secret
 from app.models.commerce import EquipmentProduct, Reward, Wallet, WalletTransaction
+from app.models.dataset_voice import AgriGlossary, LanguageCapability, ModelRegistry
+from app.models.documents import ReportSchedule, TaxSetting
 from app.models.drone import Drone
 from app.models.logistics import LogisticsPartner, Vehicle
 from app.models.market import CropListing, ListingStatus, MarketPrice, ProductImage
@@ -381,6 +385,141 @@ def seed_demo_users(db: Session) -> None:
                     weather_ok=False,
                 ),
             ]
+        )
+
+    # Seed Default Tax Settings (Admin configurable)
+    if not db.scalar(select(TaxSetting).limit(1)):
+        db.add_all(
+            [
+                TaxSetting(category="Vegetables", hsn_code="0702", rate=Decimal("0.00"), exempt=True, notes="Fresh unprocessed vegetables (configurable)"),
+                TaxSetting(category="Fruits", hsn_code="0803", rate=Decimal("0.00"), exempt=True, notes="Fresh unprocessed fruits (configurable)"),
+                TaxSetting(category="Grains", hsn_code="1006", rate=Decimal("0.00"), exempt=True, notes="Unbranded raw grains (configurable)"),
+                TaxSetting(category="Plantation", hsn_code="0802", rate=Decimal("5.00"), exempt=False, notes="Spices / plantation produce (configurable)"),
+                TaxSetting(category="Logistics", hsn_code="9965", rate=Decimal("5.00"), exempt=False, notes="Goods transport agency / cold-chain freight"),
+                TaxSetting(category="Equipment", hsn_code="8432", rate=Decimal("12.00"), exempt=False, notes="Agri inputs, tools, and crates"),
+            ]
+        )
+        db.flush()
+
+    # Seed Demo Invoices & Schedules (labelled Simulated)
+    from app.services.document_service import issue_wallet_topup_receipt
+
+    for wtx in db.scalars(select(WalletTransaction).where(WalletTransaction.tx_type == "topup").limit(3)).all():
+        wallet = db.get(Wallet, wtx.wallet_id)
+        if wallet:
+            issue_wallet_topup_receipt(db, wtx.id, wallet.user_id)
+
+    if not db.scalar(select(ReportSchedule).limit(1)):
+        if farmer:
+            db.add(ReportSchedule(user_id=farmer.id, report_type="farmer_sales", frequency="monthly", delivery="in_app", is_active=True))
+        buyer1 = users_by_mobile.get("9845000002")
+        if buyer1:
+            db.add(ReportSchedule(user_id=buyer1.id, report_type="buyer_purchases", frequency="monthly", delivery="in_app", is_active=True))
+        admin_u = users_by_mobile.get("9845000005")
+        if admin_u:
+            db.add(ReportSchedule(user_id=admin_u.id, report_type="admin_reconciliation", frequency="daily", delivery="in_app", is_active=True))
+            db.add(ReportSchedule(user_id=admin_u.id, report_type="admin_summary", frequency="weekly", delivery="in_app", is_active=True))
+
+    # Seed 22 Scheduled Indian Languages + English capabilities registry
+    if not db.scalar(select(LanguageCapability).limit(1)):
+        now_ts = datetime.now(timezone.utc)
+        langs_seed = [
+            ("en", "English", "English", "en-IN", "browser+demo", "browser+demo", "native", "production", now_ts),
+            ("kn", "Kannada", "ಕನ್ನಡ", "kn-IN", "browser+demo", "browser+demo", "glossary_llm", "production", now_ts),
+            ("hi", "Hindi", "हिन्दी", "hi-IN", "browser+demo", "browser+demo", "glossary_llm", "production", now_ts),
+            ("ta", "Tamil", "தமிழ்", "ta-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("te", "Telugu", "తెలుగు", "te-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("ml", "Malayalam", "മലയാളം", "ml-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("mr", "Marathi", "मराठी", "mr-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("bn", "Bengali", "বাংলা", "bn-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("gu", "Gujarati", "ગુજરાતી", "gu-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("pa", "Punjabi", "ਪੰਜਾਬੀ", "pa-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("or", "Odia", "ଓଡ଼ିଆ", "or-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("as", "Assamese", "অসমীয়া", "as-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("ur", "Urdu", "اردو", "ur-IN", "bhashini+browser", "bhashini+browser", "glossary_llm", "beta", None),
+            ("ne", "Nepali", "नेपाली", "ne-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("kok", "Konkani", "कोंकणी", "kok-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("mai", "Maithili", "मैथिली", "mai-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("ks", "Kashmiri", "कॉशुर", "ks-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("sd", "Sindhi", "سنڌي", "sd-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("mni", "Manipuri", "মৈতৈলোন্", "mni-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("brx", "Bodo", "बड़ो", "brx-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("doi", "Dogri", "डोगरी", "doi-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("sa", "Sanskrit", "संस्कृतम्", "sa-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+            ("sat", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "sat-IN", "bhashini", "bhashini", "glossary_llm", "text_only", None),
+        ]
+        for code, name, native_name, loc, stt, tts, tr, tier, tested in langs_seed:
+            db.add(
+                LanguageCapability(
+                    code=code,
+                    name=name,
+                    native_name=native_name,
+                    speech_locale=loc,
+                    stt_provider=stt,
+                    tts_provider=tts,
+                    translation_provider=tr,
+                    tier=tier,
+                    last_tested_at=tested,
+                )
+            )
+
+    # Seed Multilingual Agri Glossary
+    if not db.scalar(select(AgriGlossary).limit(1)):
+        glossary_rows = [
+            ("kn", "tomato", "Tomato", "ಟೊಮೇಟೊ", "crop"),
+            ("hi", "tomato", "Tomato", "टमाटर", "crop"),
+            ("ta", "tomato", "Tomato", "தக்காளி", "crop"),
+            ("te", "tomato", "Tomato", "టమోటా", "crop"),
+            ("mr", "tomato", "Tomato", "टोमॅटो", "crop"),
+            ("bn", "tomato", "Tomato", "টমেটো", "crop"),
+            ("gu", "tomato", "Tomato", "ટામેટાં", "crop"),
+            ("ml", "tomato", "Tomato", "തക്കാളി", "crop"),
+            ("pa", "tomato", "Tomato", "ਟਮਾਟਰ", "crop"),
+            ("or", "tomato", "Tomato", "ବିଲାତି ବାଇଗଣ", "crop"),
+            ("ur", "tomato", "Tomato", "ٹماٹر", "crop"),
+            ("kn", "banana", "Banana", "ಬಾಳೆಹಣ್ಣು", "crop"),
+            ("hi", "banana", "Banana", "केला", "crop"),
+            ("ta", "banana", "Banana", "வாழைப்பழம்", "crop"),
+            ("te", "banana", "Banana", "అరటి", "crop"),
+            ("kn", "arecanut", "Arecanut", "ಅಡಿಕೆ", "crop"),
+            ("hi", "arecanut", "Arecanut", "सुपारी", "crop"),
+            ("kn", "onion", "Onion", "ಈರುಳ್ಳಿ", "crop"),
+            ("hi", "onion", "Onion", "प्याज", "crop"),
+            ("ta", "onion", "Onion", "வெங்காயம்", "crop"),
+            ("te", "onion", "Onion", "ఉల్లిపాయ", "crop"),
+            ("kn", "shivamogga", "Shivamogga", "ಶಿವಮೊಗ್ಗ", "market"),
+            ("hi", "shivamogga", "Shivamogga", "शिवमोग्गा", "market"),
+            ("ta", "shivamogga", "Shivamogga", "சிவமொக்கா", "market"),
+            ("te", "shivamogga", "Shivamogga", "శివమొగ్గ", "market"),
+            ("kn", "kg", "kg", "ಕೆಜಿ", "unit"),
+            ("hi", "kg", "kg", "किलो", "unit"),
+            ("ta", "kg", "kg", "கிலோ", "unit"),
+            ("te", "kg", "kg", "కిలో", "unit"),
+        ]
+        for lang_code, key, en_term, loc_term, cat in glossary_rows:
+            db.add(
+                AgriGlossary(
+                    language_code=lang_code,
+                    term_key=key,
+                    canonical_en=en_term,
+                    localized_term=loc_term,
+                    category=cat,
+                )
+            )
+
+    if not db.scalar(select(ModelRegistry).limit(1)):
+        db.add(
+            ModelRegistry(
+                model_name="AgriConnect Ridge Price Forecaster",
+                version="v1.0.0",
+                baseline_mae=1.85,
+                model_mae=1.12,
+                model_rmse=1.41,
+                model_mape=5.4,
+                is_promoted=True,
+                status="promoted",
+                notes="Initial seeded baseline model",
+            )
         )
 
     db.commit()

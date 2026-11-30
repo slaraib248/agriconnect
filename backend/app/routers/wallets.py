@@ -9,6 +9,7 @@ from app.core.deps import get_current_user, get_db, require_roles
 from app.models.commerce import WalletTransaction
 from app.models.market import EarlyOrder, EarlyOrderStatus, Transaction
 from app.models.user import User, UserRole
+from app.services.document_service import issue_trade_settled_documents, issue_wallet_topup_receipt
 from app.services.notification_service import create_notification, serialize_notification
 from app.services.wallet_service import credit_wallet, debit_wallet, get_or_create_wallet
 from app.services.ws_manager import ws_manager
@@ -72,9 +73,12 @@ def topup_wallet(
         tx_type="topup",
         notes=f"Added via {payload.gateway_method}",
     )
+    topup_doc = issue_wallet_topup_receipt(db, tx.id, current_user.id)
     db.commit()
     return {
         "receipt_no": tx.receipt_no,
+        "document_id": topup_doc.id if topup_doc else None,
+        "document_number": topup_doc.number if topup_doc else None,
         "amount": tx.amount,
         "balance_after": tx.balance_after,
         "is_simulated": True,
@@ -128,6 +132,7 @@ async def pay_trade_transaction(
         f"₹{trade.net_farmer_payout:.2f} credited for trade {trade.receipt_code}.",
         link_path="/app/bids",
     )
+    docs = issue_trade_settled_documents(db, trade.id)
     db.commit()
     await ws_manager.notify_user(trade.farmer_id, {"event": "notification", "data": serialize_notification(notif)})
 
@@ -135,6 +140,7 @@ async def pay_trade_transaction(
         "status": "paid",
         "trade_receipt": trade.receipt_code,
         "wallet_receipt": w_tx.receipt_no,
+        "document_numbers": [d.number for d in docs],
         "paid_amount": trade.gross_amount,
         "is_simulated": True,
     }

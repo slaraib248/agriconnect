@@ -1,6 +1,25 @@
 """ORM model exports for SQLAlchemy & Alembic autogeneration."""
 
 from app.models.commerce import Cart, EquipmentProduct, Order, Reward, Wallet, WalletTransaction
+from app.models.dataset_voice import (
+    AgriGlossary,
+    DatasetQuarantineRow,
+    DatasetSource,
+    DatasetStagingRow,
+    LanguageCapability,
+    ModelRegistry,
+    TestLabRun,
+    VoiceAudioCache,
+)
+from app.models.documents import (
+    Document,
+    DocumentAccessLog,
+    DocumentItem,
+    DocumentSequence,
+    ReportRun,
+    ReportSchedule,
+    TaxSetting,
+)
 from app.models.drone import Drone, DroneAssignment
 from app.models.logistics import DeliveryAssignment, GPSTracking, LogisticsPartner, Shipment, ShipmentStatus, Vehicle
 from app.models.market import (
@@ -49,4 +68,19 @@ __all__ = [
     "Review",
     "Notification",
     "AdminRecord",
+    "Document",
+    "DocumentItem",
+    "DocumentSequence",
+    "ReportRun",
+    "ReportSchedule",
+    "TaxSetting",
+    "DocumentAccessLog",
+    "DatasetSource",
+    "DatasetStagingRow",
+    "DatasetQuarantineRow",
+    "ModelRegistry",
+    "TestLabRun",
+    "LanguageCapability",
+    "AgriGlossary",
+    "VoiceAudioCache",
 ]

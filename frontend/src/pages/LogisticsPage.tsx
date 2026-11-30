@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, MapPin, Navigation, Snowflake, Truck } from 'lucide-react';
 
+import { DocDownloadPill } from '../components/common/DocDownloadPill';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { SimulationBadge } from '../components/common/SimulationBadge';
 import { LiveRouteMap } from '../components/maps/LiveRouteMap';
@@ -406,6 +407,15 @@ export const LogisticsPage: React.FC = () => {
                       Mark Delivered
                     </button>
                   )}
+                  {selected.status === 'delivered' && (
+                    <DocDownloadPill label="Freight Invoice PDF" queryParams={{ shipment_id: selected.id }} />
+                  )}
+                </div>
+              )}
+
+              {user.role !== 'logistics' && user.role !== 'admin' && selected.status === 'delivered' && (
+                <div>
+                  <DocDownloadPill label="Download Freight Invoice PDF" queryParams={{ shipment_id: selected.id }} />
                 </div>
               )}
 

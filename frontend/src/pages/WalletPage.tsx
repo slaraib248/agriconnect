@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, PlusCircle, Receipt, Wallet } from 'lucide-react';
 
+import { DocDownloadPill } from '../components/common/DocDownloadPill';
 import { RoleBanner } from '../components/common/RoleBanner';
 import { SimulationBadge } from '../components/common/SimulationBadge';
 import { StatCard } from '../components/common/StatCard';
@@ -203,6 +204,7 @@ export const WalletPage: React.FC = () => {
                   >
                     Receipt
                   </button>
+                  <DocDownloadPill label="PDF" queryParams={{ wallet_transaction_id: tx.id }} />
                 </div>
               </div>
             ))}
