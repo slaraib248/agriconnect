@@ -11,6 +11,7 @@ import { AIAssistantPage } from './pages/AIAssistantPage';
 import { BidsAndMarketplacePage } from './pages/BidsAndMarketplacePage';
 import { DatasetTestLabPage } from './pages/DatasetTestLabPage';
 import { EarlyOrdersPage } from './pages/EarlyOrdersPage';
+import { FarmerEarningsPage } from './pages/FarmerEarningsPage';
 import { FreightIntelligencePage } from './pages/FreightIntelligencePage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { InvoicesPage } from './pages/InvoicesPage';
@@ -62,7 +63,28 @@ const AppRoutes: React.FC = () => {
       <Route path="/app/bids" element={<ProtectedLayout><BidsAndMarketplacePage /></ProtectedLayout>} />
       <Route path="/app/marketplace" element={<ProtectedLayout><BidsAndMarketplacePage /></ProtectedLayout>} />
       <Route path="/app/early-orders" element={<ProtectedLayout><EarlyOrdersPage /></ProtectedLayout>} />
-      <Route path="/app/wallet" element={<ProtectedLayout><WalletPage /></ProtectedLayout>} />
+      <Route
+        path="/app/wallet"
+        element={
+          <ProtectedLayout>
+            {user?.role === 'farmer' ? (
+              <Navigate to="/app/earnings" replace />
+            ) : user?.role === 'buyer' || user?.role === 'trading_centre' ? (
+              <WalletPage />
+            ) : (
+              <Navigate to="/app" replace />
+            )}
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/app/earnings"
+        element={
+          <ProtectedLayout>
+            {user?.role === 'farmer' ? <FarmerEarningsPage /> : <Navigate to="/app" replace />}
+          </ProtectedLayout>
+        }
+      />
       <Route path="/app/logistics" element={<ProtectedLayout><LogisticsPage /></ProtectedLayout>} />
       <Route path="/app/freight-intel" element={<ProtectedLayout><FreightIntelligencePage /></ProtectedLayout>} />
       <Route path="/app/trading-centre" element={<ProtectedLayout><TradingCentrePage /></ProtectedLayout>} />

@@ -63,7 +63,7 @@ def get_my_wallet(
 @router.post("/topup")
 def topup_wallet(
     payload: TopupIn,
-    current_user: User = Depends(require_roles(UserRole.BUYER, UserRole.TRADING_CENTRE, UserRole.FARMER)),
+    current_user: User = Depends(require_roles(UserRole.BUYER, UserRole.TRADING_CENTRE)),
     db: Session = Depends(get_db),
 ):
     tx = credit_wallet(
