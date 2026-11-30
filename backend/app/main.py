@@ -28,6 +28,7 @@ from app.routers import (
     rewards,
     store,
     trading_centre,
+    voice,
     wallets,
     ws,
 )
@@ -91,6 +92,8 @@ for router in [
     reports.compat_router,
     datasets.router,
     datasets.compat_router,
+    voice.router,
+    voice.compat_router,
     ws.router,
 ]:
     app.include_router(router)
