@@ -16,11 +16,14 @@ from app.routers import (
     auth,
     bids,
     crops,
+    datasets,
+    documents,
     drones,
     early_orders,
     intelligence,
     logistics,
     notifications,
+    reports,
     reviews,
     rewards,
     store,
@@ -28,6 +31,7 @@ from app.routers import (
     wallets,
     ws,
 )
+from app.services.scheduler_service import start_report_scheduler, stop_report_scheduler
 
 settings = get_settings()
 
@@ -41,7 +45,9 @@ async def lifespan(_app: FastAPI):
             seed_demo_users(db)
         finally:
             db.close()
+    start_report_scheduler()
     yield
+    stop_report_scheduler()
 
 
 app = FastAPI(
@@ -79,6 +85,12 @@ for router in [
     reviews.router,
     notifications.router,
     admin.router,
+    documents.router,
+    documents.compat_router,
+    reports.router,
+    reports.compat_router,
+    datasets.router,
+    datasets.compat_router,
     ws.router,
 ]:
     app.include_router(router)

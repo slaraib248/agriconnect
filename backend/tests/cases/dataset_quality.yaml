@@ -1,0 +1,28 @@
+suite: dataset_quality
+cases:
+  - id: dq_01_valid_sample_quintal_to_kg
+    category: data_quality
+    name: Sample Agmarknet CSV normalises quintal to kg and passes validation
+    fixture: sample_agmarknet.csv
+    expect:
+      min_quality_score: 60.0
+      min_valid_rows: 8
+      unit: kg
+  - id: dq_02_bad_fixture_quarantines_errors
+    category: data_quality
+    name: Deliberate-error fixture quarantines negative price, future date, min>modal, duplicate
+    fixture: bad_agmarknet.csv
+    expect:
+      min_quarantined_rows: 4
+      reasons_include:
+        - "Prices must be > 0"
+        - "Future date not allowed"
+        - "Price ordering violated"
+        - "Duplicate entry"
+  - id: dq_03_approve_and_rollback
+    category: data_quality
+    name: Approving dataset upserts market_prices and rollback removes only its rows
+    fixture: sample_agmarknet.csv
+    expect:
+      approved_status: approved
+      rolled_back_status: rolled_back

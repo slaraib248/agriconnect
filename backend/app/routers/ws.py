@@ -28,6 +28,16 @@ async def ws_shipment_room(websocket: WebSocket, shipment_id: int):
         ws_manager.disconnect_shipment(shipment_id, websocket)
 
 
+@router.websocket("/ws/datasets/{dataset_id}")
+async def ws_dataset_room(websocket: WebSocket, dataset_id: int):
+    await ws_manager.connect_dataset(dataset_id, websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        ws_manager.disconnect_dataset(dataset_id, websocket)
+
+
 @router.websocket("/ws/notifications")
 async def ws_user_notifications(websocket: WebSocket, token: str = Query(...)):
     payload = decode_access_token(token)

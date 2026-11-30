@@ -1,0 +1,28 @@
+suite: model_and_platform
+cases:
+  - id: mdl_01_retrain_insufficient_data
+    category: model
+    name: Retrain returns clear insufficient_data message when rows < min_rows
+    expect:
+      status: insufficient_data
+  - id: mdl_02_retrain_time_split
+    category: model
+    name: Time-based split evaluates baseline vs Ridge and records MAE/RMSE/MAPE
+    expect:
+      has_metrics: true
+  - id: ai_01_no_invented_prices
+    category: ai_grounding
+    name: AI agent grounds tomato query in DB prices without inventing numbers
+    query: "What is tomato price in Shivamogga?"
+    expect:
+      must_include_evidence: true
+  - id: voice_01_23_languages_seeded
+    category: voice
+    name: All 22 scheduled Indian languages plus English exist in language_capabilities
+    expect:
+      min_languages: 23
+  - id: reg_01_seed_model_registry
+    category: regression
+    name: ModelRegistry has at least 1 baseline or trained model entry
+    expect:
+      min_models: 1

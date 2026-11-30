@@ -37,12 +37,33 @@ def market_intelligence(
                 f"₹{best_market['transport_per_kg']}/kg freight; est. ₹{best_market['net_revenue_total']} for {quantity_kg:g} kg)."
             )
 
+    # Check if an approved dataset_source exists
+    from sqlalchemy import select as sa_select
+    from app.models.dataset_voice import DatasetSource
+
+    latest_ds = (
+        db.execute(
+            sa_select(DatasetSource)
+            .where(DatasetSource.status == "approved")
+            .order_by(DatasetSource.approved_at.desc())
+            .limit(1)
+        )
+        .scalars()
+        .first()
+    )
+    is_sim = True if (not latest_ds or latest_ds.source_type == "seed") else False
+    attribution = (
+        f"Source: {latest_ds.name}"
+        if latest_ds
+        else "Simulated Agmarknet / eNAM Karnataka mandi benchmarks"
+    )
+
     return {
         "crop": crop,
         "origin": origin,
         "quantity_kg": quantity_kg,
-        "is_simulated_dataset": True,
-        "dataset_attribution": "Simulated Agmarknet / eNAM Karnataka mandi benchmarks",
+        "is_simulated_dataset": is_sim,
+        "dataset_attribution": attribution,
         "market_comparison": comparisons,
         "best_live_bid": best_live_bid,
         "active_bids": active_bids,
