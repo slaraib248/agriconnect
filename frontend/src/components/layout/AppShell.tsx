@@ -6,6 +6,7 @@ import {
   Bot,
   FileSpreadsheet,
   FileText,
+  FlaskConical,
   Gavel,
   Globe2,
   LayoutDashboard,
@@ -92,6 +93,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
   admin: [
     { to: '/app', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
     { to: '/app/admin', labelKey: 'nav.admin', icon: <ShieldAlert className="h-5 w-5" /> },
+    { to: '/app/admin/datasets-testlab', labelKey: 'nav.datasetsTestLab', icon: <FlaskConical className="h-5 w-5" /> },
     { to: '/app/invoices', labelKey: 'nav.invoices', icon: <FileText className="h-5 w-5" /> },
     { to: '/app/reports', labelKey: 'nav.reports', icon: <FileSpreadsheet className="h-5 w-5" /> },
     { to: '/app/market-intel', labelKey: 'nav.marketIntel', icon: <BarChart3 className="h-5 w-5" /> },

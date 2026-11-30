@@ -15,6 +15,8 @@ interface FreightIntel {
   perishable_early_order_loads: { early_order_id: number; crop_name: string; origin: string; quantity_kg: number; harvest_date: string; status: string }[];
   four_week_load_forecast: { week: string; projected_loads: number; cold_chain_loads: number; demand_level: string }[];
   recommendations: string[];
+  dataset_attribution?: string;
+  is_simulated_dataset?: boolean;
 }
 
 export const FreightIntelligencePage: React.FC = () => {
@@ -36,7 +38,13 @@ export const FreightIntelligencePage: React.FC = () => {
       />
 
       <div className="flex justify-end">
-        <SimulationBadge label="Simulated Freight Analytics" />
+        {data.is_simulated_dataset === false && data.dataset_attribution ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-agri-emerald/40 bg-agri-emerald/15 px-3 py-1 text-xs font-bold text-agri-forest dark:text-emerald-200">
+            {data.dataset_attribution}
+          </span>
+        ) : (
+          <SimulationBadge label={data.dataset_attribution || 'Simulated Freight Analytics'} />
+        )}
       </div>
 
       {/* Recommendations */}

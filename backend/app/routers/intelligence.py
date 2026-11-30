@@ -53,7 +53,7 @@ def market_intelligence(
     )
     is_sim = True if (not latest_ds or latest_ds.source_type == "seed") else False
     attribution = (
-        f"Source: {latest_ds.name}"
+        f"Source: {latest_ds.name} ({latest_ds.licence})"
         if latest_ds
         else "Simulated Agmarknet / eNAM Karnataka mandi benchmarks"
     )

@@ -9,6 +9,7 @@ import { AddCropPage } from './pages/AddCropPage';
 import { AdminPage } from './pages/AdminPage';
 import { AIAssistantPage } from './pages/AIAssistantPage';
 import { BidsAndMarketplacePage } from './pages/BidsAndMarketplacePage';
+import { DatasetTestLabPage } from './pages/DatasetTestLabPage';
 import { EarlyOrdersPage } from './pages/EarlyOrdersPage';
 import { FreightIntelligencePage } from './pages/FreightIntelligencePage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
@@ -74,6 +75,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/app/reports" element={<ProtectedLayout><ReportsPage /></ProtectedLayout>} />
       <Route path="/app/reviews" element={<ProtectedLayout><ReviewsPage /></ProtectedLayout>} />
       <Route path="/app/admin" element={<ProtectedLayout><AdminPage /></ProtectedLayout>} />
+      <Route path="/app/admin/datasets-testlab" element={<ProtectedLayout><DatasetTestLabPage /></ProtectedLayout>} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
     </>

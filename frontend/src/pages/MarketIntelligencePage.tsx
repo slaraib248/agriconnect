@@ -11,6 +11,7 @@ interface IntelResponse {
   crop: string;
   origin: string;
   quantity_kg: number;
+  is_simulated_dataset?: boolean;
   dataset_attribution: string;
   best_live_bid: number | null;
   recommendation: string;
@@ -92,7 +93,13 @@ export const MarketIntelligencePage: React.FC = () => {
             className="min-h-[44px] w-28 rounded-xl border border-agri-border bg-agri-bg/40 px-3 text-sm"
           />
         </div>
-        <SimulationBadge label={data.dataset_attribution} />
+        {data.is_simulated_dataset ? (
+          <SimulationBadge label={`Simulated — ${data.dataset_attribution}`} />
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-agri-emerald/40 bg-agri-emerald/15 px-3 py-1 text-xs font-bold text-agri-forest dark:text-emerald-200">
+            {data.dataset_attribution}
+          </span>
+        )}
       </div>
 
       <div className="agri-card border-l-4 border-l-agri-emerald p-5">

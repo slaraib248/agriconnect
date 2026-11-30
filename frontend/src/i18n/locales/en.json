@@ -67,7 +67,8 @@
     "reviews": "Reviews",
     "invoices": "Invoices",
     "reports": "Reports",
-    "admin": "Governance & Drones"
+    "admin": "Governance & Drones",
+    "datasetsTestLab": "Datasets & Test Lab"
   },
   "banner": {
     "welcome": "Welcome back",
