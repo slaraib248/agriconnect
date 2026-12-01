@@ -69,7 +69,8 @@
     "invoices": "Invoices",
     "reports": "Reports",
     "admin": "Governance & Drones",
-    "datasetsTestLab": "Datasets & Test Lab"
+    "datasetsTestLab": "Datasets & Test Lab",
+    "languageMatrix": "Language Matrix"
   },
   "banner": {
     "welcome": "Welcome back",

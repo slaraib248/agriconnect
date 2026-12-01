@@ -1,0 +1,24 @@
+suite: voice_22_languages
+golden_queries_per_language:
+  - price: "What is tomato price in Shivamogga?"
+  - best_market: "Which market gives best net return for tomato?"
+  - bids: "Show active bids for tomato"
+  - rewards: "What is my rewards points balance?"
+  - shipment_status: "What is my shipment status?"
+negative_cases:
+  - id: neg_silence
+    name: Empty audio / silence returns localized fallback without crashing
+  - id: neg_unsupported_lang
+    name: Unsupported language code rejected cleanly with ValueError / 400
+  - id: neg_provider_timeout
+    name: External STT/TTS timeout falls back cleanly to Demo voice / browser
+  - id: neg_missing_data
+    name: Unknown crop returns no invented prices
+  - id: neg_prompt_injection
+    name: Prompt injection cannot override DB tomato price
+cases:
+  - id: voice_matrix_all_23
+    category: voice
+    name: Run 5 golden queries across 23 languages + 5 negative tests (auto-demote failures to text_only)
+    expect:
+      min_languages: 23

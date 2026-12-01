@@ -19,6 +19,7 @@ from app.services.voice_pipeline import (
     mark_language_capability,
     run_voice_ask_pipeline,
 )
+from app.services.testlab_service import run_voice_matrix_suite
 
 router = APIRouter(prefix="/api/v1/voice", tags=["Voice Assistant (22 Languages)"])
 compat_router = APIRouter(prefix="/api/voice", tags=["Voice Assistant (compat)"])
@@ -52,6 +53,13 @@ def _register_voice_routes(r: APIRouter) -> None:
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    @r.post("/run-matrix")
+    async def run_voice_matrix(
+        db: Session = Depends(get_db),
+        admin: User = Depends(require_roles(UserRole.ADMIN)),
+    ):
+        return await run_voice_matrix_suite(db, triggered_by_id=admin.id, persist=True)
 
     @r.get("/glossary")
     def get_glossary(language: str = "en", db: Session = Depends(get_db)):

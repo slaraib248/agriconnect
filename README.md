@@ -145,3 +145,42 @@ npm run dev
 
 - Mandi benchmark prices (e.g., Shivamogga ₹18/kg, Davanagere ₹21/kg, Bengaluru ₹24/kg for tomatoes) represent **simulated Agmarknet / eNAM-style demo data** seeded for local reproducibility and are explicitly labelled `Simulated` in API payloads and UI badges.
 - No API keys, database files, or private credentials are committed; `.env` and `*.db` are excluded via `.gitignore`.
+
+
+---
+
+## Dataset Import, Model Retraining & Test Lab (Admin `/app/admin/datasets-testlab`)
+
+- **Sources:** Manual file upload (`CSV`, `XLSX`, `JSON`, `ZIP`), Kaggle dataset slug (`KAGGLE_USERNAME` & `KAGGLE_KEY` in `.env`), domain-allowlisted public CSV URLs (`DATASET_URL_ALLOWLIST`), `data.gov.in` resource API (`DATA_GOV_IN_API_KEY`), and Agmarknet sample fixtures. See [DATASET_SOURCES.md](DATASET_SOURCES.md) for provenance & licence rules.
+- **Pipeline:** Staging → Column Profiling → Editable Column Mapping (+ saved templates) → Normalization (dates, crop aliases, `quintal`/`ton` → `kg`) → Validation (`price > 0`, `min <= modal <= max`, no future dates, outliers, duplicates) → Quarantine CSV export → Admin Approve (upserts `market_prices` with `Source: <name> (<licence>)`) → Per-dataset Rollback.
+- **Model Retraining:** Time-based 80/20 split evaluating persistence baseline vs Ridge Regression (`MAE`, `RMSE`, `MAPE`), promoting to `model_registry` only when better, or reporting `"Not enough data for a reliable forecast"` when rows are insufficient.
+- **YAML Test Lab:** `backend/tests/cases/*.yaml` executed via UI or `POST /api/v1/testlab/run`, with run history and CSV export.
+
+---
+
+## 22-Language Audio-First Voice Assistant & Language Matrix
+
+- **Voice UI (`/app/ai-voice`):** Auto-play answers, Play / Replay / Slow (`0.75x`) controls, tap-to-talk mic with waveform, on-screen captions, spoken errors, native-script tiles for all **22 scheduled Indian languages + English** with `"Hear sample"`, localized quick chips, `"Read Dashboard Cards Aloud"` / `"Read Prices Aloud"` buttons, editable multilingual voice-navigation intent table, spoken/tapped confirmation for money actions, and opt-in recording privacy (`save_recording=false` by default).
+- **Provider Auto-Fallback (`.env` only):**
+  - STT: `Bhashini` (`BHASHINI_API_KEY`, `BHASHINI_USER_ID`) → `Whisper / AI4Bharat` (`WHISPER_API_KEY`, `AI4BHARAT_API_KEY`) → `Demo voice` / browser Web Speech API.
+  - TTS: `Bhashini` → `Indic-TTS` (`INDIC_TTS_API_KEY`) → `Demo voice` cached WAV (`VOICE_ENABLE_DEMO_MOCK=true`) / browser speech.
+- **Language Support Matrix (`/app/admin/language-matrix`):** Runs 5 golden queries per language across all 23 languages + 5 negative tests (silence, unsupported language, provider timeout, missing data, prompt injection). Any failing language is automatically marked `text_only`.
+
+### Known Limitations
+- Without live Bhashini / AI4Bharat / Whisper / Indic-TTS API keys in `.env`, server-side audio uses the offline **Demo voice** WAV synthesizer and browser Web Speech API; languages marked `text_only` display a localized notice and fall back to text.
+- Wallet top-ups, OTP (`123456`), GPS simulation, and drone telemetry are sandboxed/simulated for demo safety (`farmer` wallet top-up is strictly blocked with HTTP `403`; Farmers use read-only `/app/earnings`).
+
+### Windows Run Commands
+```powershell
+# Backend (from backend/)
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.db.seed
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Backend Tests (from backend/)
+.\.venv\Scripts\python.exe -m pytest -v
+
+# Frontend (from frontend/)
+npm run dev
+npm run build
+```

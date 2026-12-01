@@ -15,6 +15,7 @@ import { FarmerEarningsPage } from './pages/FarmerEarningsPage';
 import { FreightIntelligencePage } from './pages/FreightIntelligencePage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { InvoicesPage } from './pages/InvoicesPage';
+import { LanguageMatrixPage } from './pages/LanguageMatrixPage';
 import { LoginPage } from './pages/LoginPage';
 import { LogisticsPage } from './pages/LogisticsPage';
 import { MarketIntelligencePage } from './pages/MarketIntelligencePage';
@@ -98,6 +99,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/app/reviews" element={<ProtectedLayout><ReviewsPage /></ProtectedLayout>} />
       <Route path="/app/admin" element={<ProtectedLayout><AdminPage /></ProtectedLayout>} />
       <Route path="/app/admin/datasets-testlab" element={<ProtectedLayout><DatasetTestLabPage /></ProtectedLayout>} />
+      <Route path="/app/admin/language-matrix" element={<ProtectedLayout><LanguageMatrixPage /></ProtectedLayout>} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
     </>

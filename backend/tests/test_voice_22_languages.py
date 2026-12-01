@@ -124,4 +124,12 @@ def test_voice_23_languages_glossary_and_ask_pipeline():
                 )
             ).status_code == 200
 
+            # 7. Run 23-language golden & negative Voice Matrix
+            mat = await client.post("/api/v1/voice/run-matrix", headers=admin_h)
+            assert mat.status_code == 200
+            mdata = mat.json()
+            assert mdata["total_languages"] == 23
+            assert mdata["negative_total"] == 5
+            assert mdata["negative_passed"] == 5
+
     asyncio.run(_run())
