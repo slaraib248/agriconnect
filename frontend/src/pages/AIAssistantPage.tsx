@@ -98,6 +98,14 @@ const SAMPLE_GREETING: Record<string, string> = {
   hi: 'नमस्कार! टमाटर का भाव या लाइव बोली के बारे में पूछें।',
 };
 
+const NO_BROWSER_VOICE_NOTICE: Record<string, string> = {
+  en: 'Your browser has no installed voice for this language. Playing a short placeholder tone only (not real speech).',
+  kn: 'ಈ ಭಾಷೆಗೆ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಕೇವಲ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಶಬ್ದವನ್ನು ಮಾತ್ರ ಪ್ಲೇ ಮಾಡಲಾಗುತ್ತಿದೆ (ನಿಜವಾದ ಮಾತಲ್ಲ).',
+  hi: 'आपके ब्राउज़र में इस भाषा के लिए आवाज़ उपलब्ध नहीं है। केवल प्लेसहोल्डर ध्वनि बजाई जा रही है (असली भाषण नहीं)।',
+  ta: 'இந்த மொழிக்கு உலாவியில் குரல் இல்லை. மாதிரி ஒலி மட்டுமே இயக்கப்படுகிறது (உண்மையான பேச்சு அல்ல).',
+  te: 'ఈ భాషకు బ్రౌజర్‌లో వాయిస్ అందుబాటులో లేదు. ప్లేస్‌హోల్డర్ శబ్దం మాత్రమే ప్లే అవుతోంది (నిజమైన మాట కాదు).',
+};
+
 export const AIAssistantPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -151,15 +159,44 @@ export const AIAssistantPage: React.FC = () => {
 
   const playTurnAudio = (turn: ChatTurn, rate: 1 | 0.75 = playbackRate) => {
     setPlaybackRate(rate);
-    setCaption(turn.spokenText || turn.text);
-    if (turn.audioUrl && audioRef.current) {
+    const spoken = turn.spokenText || turn.text;
+    setCaption(spoken);
+
+    // 1. If a real cloud TTS provider (Bhashini / Indic-TTS) generated audio, play it directly
+    if (turn.audioUrl && turn.audioProvider && turn.audioProvider !== 'demo_voice' && audioRef.current) {
       audioRef.current.src = turn.audioUrl;
       audioRef.current.playbackRate = rate;
       audioRef.current.play().catch(() => {
-        speakBrowserText(turn.spokenText || turn.text, currentLangMeta.speech_locale, rate);
+        speakBrowserText(spoken, currentLangMeta.speech_locale, rate);
       });
-    } else if (currentLangMeta.tier !== 'text_only') {
-      speakBrowserText(turn.spokenText || turn.text, currentLangMeta.speech_locale, rate);
+      return;
+    }
+
+    // 2. No cloud key: try browser speechSynthesis voice for the selected language FIRST
+    if (currentLangMeta.tier !== 'text_only' && 'speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices();
+      const targetPrefix = (currentLangMeta.speech_locale || lang).toLowerCase().split('-')[0];
+      const matchedVoice = voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix));
+      if (matchedVoice) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(spoken);
+        utter.voice = matchedVoice;
+        utter.lang = matchedVoice.lang;
+        utter.rate = rate;
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+    }
+
+    // 3. Browser has no voice for this language: show notice in that language and clarify demo tone is a placeholder
+    if (currentLangMeta.tier !== 'text_only') {
+      const placeholderNotice = NO_BROWSER_VOICE_NOTICE[lang] || NO_BROWSER_VOICE_NOTICE.en;
+      setCaption(`${placeholderNotice} — ${spoken}`);
+      if (turn.audioUrl && audioRef.current) {
+        audioRef.current.src = turn.audioUrl;
+        audioRef.current.playbackRate = rate;
+        audioRef.current.play().catch(() => {});
+      }
     }
   };
 

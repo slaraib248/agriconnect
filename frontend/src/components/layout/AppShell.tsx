@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Award,
   BarChart3,
   Bell,
   Bot,
+  ChevronLeft,
+  ChevronRight,
   FileSpreadsheet,
   FileText,
   FlaskConical,
@@ -110,6 +112,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const { notifications, unreadCount, markAllRead } = useNotifications();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const navStripRef = useRef<HTMLDivElement | null>(null);
 
   if (!user) return null;
 
@@ -288,22 +291,60 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
           </div>
 
-          <div className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/app'}
-                className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
-                    isActive ? 'bg-[#e8b24a] text-[#1c2b1f]' : 'bg-white/10 text-[#efe9d6]'
-                  }`
-                }
+          {/* Mobile: horizontal scroll with visible left/right arrows; Tablet/Desktop (<lg): wrap onto two rows */}
+          <div className="mt-2.5 lg:hidden">
+            <div className="flex items-center gap-1.5 md:hidden">
+              <button
+                type="button"
+                aria-label="Scroll menu left"
+                onClick={() => navStripRef.current?.scrollBy({ left: -220, behavior: 'smooth' })}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
-                {item.icon}
-                <span>{t(item.labelKey)}</span>
-              </NavLink>
-            ))}
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <div ref={navStripRef} className="no-scrollbar flex flex-1 gap-2 overflow-x-auto pb-1">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/app'}
+                    className={({ isActive }) =>
+                      `flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                        isActive ? 'bg-[#e8b24a] text-[#1c2b1f]' : 'bg-white/10 text-[#efe9d6]'
+                      }`
+                    }
+                  >
+                    {item.icon}
+                    <span>{t(item.labelKey)}</span>
+                  </NavLink>
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll menu right"
+                onClick={() => navStripRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="hidden flex-wrap gap-2 pb-1 md:flex">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/app'}
+                  className={({ isActive }) =>
+                    `flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                      isActive ? 'bg-[#e8b24a] text-[#1c2b1f]' : 'bg-white/10 text-[#efe9d6]'
+                    }`
+                  }
+                >
+                  {item.icon}
+                  <span>{t(item.labelKey)}</span>
+                </NavLink>
+              ))}
+            </div>
           </div>
         </header>
 

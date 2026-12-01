@@ -112,12 +112,17 @@ export const RolePortalPage: React.FC = () => {
     ],
   }[user.role];
 
+  const bannerSubtitle =
+    user.role === 'buyer' || user.role === 'trading_centre'
+      ? 'All modules live — real-time bidding, early orders, sandbox wallet, Leaflet GPS, LangGraph AI & market intelligence.'
+      : 'All modules live — real-time bidding, early orders, Leaflet GPS, LangGraph AI & market intelligence.';
+
   return (
     <div className="space-y-6">
       <RoleBanner
         user={user}
         title={t('nav.dashboard')}
-        subtitle="All modules live — real-time bidding, early orders, sandbox wallet, Leaflet GPS, LangGraph AI & prototype drones."
+        subtitle={bannerSubtitle}
       />
 
       <div className="flex items-center justify-end">
